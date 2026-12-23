@@ -64,31 +64,19 @@ def parse(text):
     return good, bad
 
 
-RANK = {"open": 0, "layout": 1, "forced": 2, "exact": 3}
-SUPERSEDED = {}      # set by read(): {va: (state, file)} of a worse second marker, which tools/supersede.py removes
-
-
 def read(root=ROOT):
-    """{va: (state, note, file)} for the whole tree, and a list of problems. When two files mark one function and one
-    marker ranks above the other (exact > forced > layout > open), the better one counts and the worse one goes into
-    SUPERSEDED: a better match may land beside an older attempt (CI checks it against main, tools/ci/gate.py), and
-    tools/supersede.py deletes the old one after the merge. Two markers of the same rank are a problem."""
+    """{va: (state, note, file)} for the whole tree, and a list of problems. One function, one marker: when two files
+    mark one, that is a problem — a better match overwrites the older attempt in place, it never stands beside it."""
     out, problems = {}, []
-    SUPERSEDED.clear()
     for p in source_files(root):
         good, bad = parse(open(os.path.join(root, p), encoding="utf-8", errors="replace").read())
         problems += ["%s: cannot read this marker: %s" % (p, b) for b in bad]
         for va, state, note in good:
-            if va not in out:
-                out[va] = (state, note, p)
-            elif RANK[state] == RANK[out[va][0]]:
-                problems.append("%s: 0x%08x is already in %s, as %s (one function, one marker: delete one of the two)"
-                                % (p, va, out[va][2], state))
-            elif RANK[state] > RANK[out[va][0]]:
-                SUPERSEDED[va] = (out[va][0], out[va][2])
-                out[va] = (state, note, p)
-            else:
-                SUPERSEDED[va] = (state, p)
+            if va in out:
+                problems.append("%s: 0x%08x is already in %s, as %s (one function, one marker: overwrite the old "
+                                "attempt in place, or delete one of the two)" % (p, va, out[va][2], out[va][0]))
+                continue
+            out[va] = (state, note, p)
     return out, problems
 
 

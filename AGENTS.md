@@ -20,8 +20,9 @@ See *Start* in [`README.md`](README.md). `python3 tools/setup.py --check` says w
    then disappear from everybody else's list. Put 10 to 50 functions into one pull request. A claim nobody has
    worked on for 7 days is free again. A function your pull request adds a marker for is claimed too, with or
    without the claim line. A function that main has only as an attempt (open, layout or forced) may still be
-   improved: put your better match in your own file; CI accepts it beside the old one when it ranks higher
-   (exact > forced > layout > open), and the old one is deleted after the merge.
+   improved: overwrite the old attempt in place — your marker and body replace its marker and body, in the same
+   file. One function, one marker: two files may never mark the same function, not even while the pull request is
+   open. If main gained an attempt for it while your pull request was open, delete the old one when you rebase.
 4. **Write.** Files go to `src/<object file>/<topic>.cpp`. Above each function stands its marker:
    `// @ 0x100c6910 open`. Declare the function exactly as its public name says (`python3 tools/task.py` prints the
    mangled name; `work/vc11/bin/undname.exe` under wine reads it out). Free functions are `__fastcall` by default.
